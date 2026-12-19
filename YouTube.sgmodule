@@ -1,0 +1,24 @@
+#!name=YouTube 自动增强
+#!desc=去广告、自动最高画质、Shorts 与首页推荐过滤、原生简体字幕与独立翻译
+#!author=TG@ZenMoFiShi
+
+[Rewrite]
+^https?:\/\/[\w-]+\.googlevideo\.com\/(?!dclk_video_ads).+?&ctier=L(&.+?),ctier,(.+) 302 https://$1$2$3
+^https?:\/\/[\w-]+\.googlevideo\.com\/(?!(dclk_video_ads|videoplayback\?|initplayback(?:\?|$))).+[?&]oad(?:=|&|$) reject-200
+^https?:\/\/(www|s)\.youtube\.com\/api\/stats\/ads reject-200
+^https?:\/\/(www|s)\.youtube\.com\/(pagead|ptracking) reject-200
+^https?:\/\/s\.youtube\.com\/api\/stats\/qoe\?adcontext reject-200
+^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player\/ad_break(?:\?.*)?$ reject-200
+
+[Script]
+http-request ^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event(?:\?.*)?$ script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/yt-auto-header.js, requires-body=0, tag=YouTube log_event
+http-request ^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player(?:\?.*)?$ script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/yt-auto-request.js, requires-body=1, tag=YouTube player request
+http-request ^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?:\?.*)?$ script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/yt-auto-request.js, requires-body=1, tag=YouTube initplayback request
+http-request ^https?:\/\/[\w-]+\.googlevideo\.com\/videoplayback(?:\?.*)?$ script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/yt-auto-request.js, requires-body=1, tag=YouTube videoplayback request
+
+http-response ^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(navigation\/resolve_url|browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|offline\/get_download_action|get_watch|config|log_event)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/yt-auto-response.js, requires-body=1, tag=YouTube api response
+http-response ^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?:\?.*)?$ script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/yt-auto-response.js, requires-body=1, tag=YouTube initplayback response
+http-response ^https?:\/\/(?:(?:www|m)\.)?youtube\.com\/api\/timedtext\?(?:.*&)?ytqx_translate=zh-Hans(?:&|$) script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/yt-auto-response.js, requires-body=1, tag=YouTube timedtext response
+
+[MITM]
+hostname = %APPEND% *.googlevideo.com, www.youtube.com, m.youtube.com, s.youtube.com, youtubei.googleapis.com
