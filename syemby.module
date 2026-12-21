@@ -1,5 +1,5 @@
 #!name=Emby 直连分流
-#!desc=yd.emby.syemby.com 走直连
+#!desc=ad.syemby.com 走直连
 
 [Rule]
 DOMAIN-SUFFIX,syemby.com,DIRECT
